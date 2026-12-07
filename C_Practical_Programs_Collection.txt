@@ -824,3 +824,230 @@ int main() {
 }
 
 ============================================================
+Singly linkde list 
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Node {
+    char line[100];
+    struct Node *next;
+};
+
+struct Node *head = NULL;
+
+struct Node* createNode() {
+    struct Node *n = (struct Node*)malloc(sizeof(struct Node));
+
+    if (n == NULL) {
+        printf("Memory allocation failed\n");
+        exit(1);
+    }
+
+    printf("Enter line of text: ");
+    scanf(" %99[^\n]", n->line);
+
+    n->next = NULL;
+    return n;
+}
+
+void display() {
+    struct Node *t = head;
+    int i = 1;
+
+    if (head == NULL) {
+        printf("Text is empty\n");
+        return;
+    }
+
+    while (t != NULL) {
+        printf("%d: %s\n", i++, t->line);
+        t = t->next;
+    }
+}
+
+void insertFront() {
+    struct Node *n = createNode();
+    n->next = head;
+    head = n;
+}
+
+void insertEnd() {
+    struct Node *n = createNode();
+    struct Node *t = head;
+
+    if (head == NULL) {
+        head = n;
+        return;
+    }
+
+    while (t->next != NULL) {
+        t = t->next;
+    }
+
+    t->next = n;
+}
+
+void insertMiddle() {
+    int pos, i;
+    struct Node *n, *t = head;
+
+    printf("Enter position to insert at: ");
+    scanf("%d", &pos);
+
+    if (pos <= 1 || head == NULL) {
+        insertFront();
+        return;
+    }
+
+    n = createNode();
+
+    for (i = 1; i < pos - 1 && t->next != NULL; i++) {
+        t = t->next;
+    }
+
+    n->next = t->next;
+    t->next = n;
+}
+
+void deleteFront() {
+    struct Node *t = head;
+
+    if (head == NULL) {
+        printf("Text is empty\n");
+        return;
+    }
+
+    head = head->next;
+    free(t);
+}
+
+void deleteEnd() {
+    struct Node *t = head, *prev = NULL;
+
+    if (head == NULL) {
+        printf("Text is empty\n");
+        return;
+    }
+
+    if (head->next == NULL) {
+        free(head);
+        head = NULL;
+        return;
+    }
+
+    while (t->next != NULL) {
+        prev = t;
+        t = t->next;
+    }
+
+    prev->next = NULL;
+    free(t);
+}
+
+void deleteMiddle() {
+    int pos, i;
+    struct Node *t = head, *prev = NULL;
+
+    if (head == NULL) {
+        printf("Text is empty\n");
+        return;
+    }
+
+    printf("Enter position to delete: ");
+    scanf("%d", &pos);
+
+    if (pos <= 0) {
+        printf("Invalid position\n");
+        return;
+    }
+
+    if (pos == 1) {
+        deleteFront();
+        return;
+    }
+
+    for (i = 1; i < pos && t != NULL; i++) {
+        prev = t;
+        t = t->next;
+    }
+
+    if (t == NULL) {
+        printf("Invalid position\n");
+        return;
+    }
+
+    prev->next = t->next;
+    free(t);
+}
+
+void displayReverse(struct Node *t) {
+    if (t == NULL)
+        return;
+
+    displayReverse(t->next);
+    printf("%s\n", t->line);
+}
+
+void reverseList() {
+    struct Node *prev = NULL;
+    struct Node *cur = head;
+    struct Node *next;
+
+    while (cur != NULL) {
+        next = cur->next;
+        cur->next = prev;
+        prev = cur;
+        cur = next;
+    }
+
+    head = prev;
+    printf("List reversed\n");
+}
+
+int main() {
+    int ch;
+
+    do {
+        printf("\n1. Display");
+        printf("\n2. Insert Front");
+        printf("\n3. Insert End");
+        printf("\n4. Insert Middle");
+        printf("\n5. Delete Front");
+        printf("\n6. Delete End");
+        printf("\n7. Delete Middle");
+        printf("\n8. Display Reverse");
+        printf("\n9. Reverse List");
+        printf("\n10. Exit");
+        printf("\nEnter Choice: ");
+
+        scanf("%d", &ch);
+
+        switch (ch) {
+            case 1: display(); break;
+            case 2: insertFront(); break;
+            case 3: insertEnd(); break;
+            case 4: insertMiddle(); break;
+            case 5: deleteFront(); break;
+            case 6: deleteEnd(); break;
+            case 7: deleteMiddle(); break;
+
+            case 8:
+                if (head == NULL)
+                    printf("Text is empty\n");
+                else
+                    displayReverse(head);
+                break;
+
+            case 9: reverseList(); break;
+            case 10: printf("Exiting...\n"); break;
+            default: printf("Invalid choice\n");
+        }
+
+    } while (ch != 10);
+
+    return 0;
+}
+
+
